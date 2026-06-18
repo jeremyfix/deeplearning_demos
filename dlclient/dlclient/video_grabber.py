@@ -43,7 +43,11 @@ class VideoGrabber(Thread):
 
         """
         Thread.__init__(self)
-        self.cap = cv2.VideoCapture(device_id)
+        if device_id == -1:
+            self.cap = None
+            self.img = cv2.imread("img.jpg")
+        else:
+            self.cap = cv2.VideoCapture(device_id)
         self.resize_factor = resize
         self.running = True
         self.buffer = None
@@ -71,7 +75,11 @@ class VideoGrabber(Thread):
 
     def run(self):
         while self.running:
-            success, img = self.cap.read()
+            if self.cap is not None:
+                success, img = self.cap.read()
+            else:
+                success = True
+                img = self.img.copy()
             target_size = (
                 int(img.shape[1] * self.resize_factor),
                 int(img.shape[0] * self.resize_factor),
